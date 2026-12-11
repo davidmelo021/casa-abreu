@@ -6,6 +6,7 @@ import Perfil from "../pages/perfil";
 import Cadastro from "../pages/cadastro";
 import Confirmacao from "../pages/confirmacao";
 import Checkout from "../pages/checkout";
+import Configuracao from "../pages/configuracao";
 
 export function AppRoutes() {
   return (
@@ -17,6 +18,7 @@ export function AppRoutes() {
       <Route path="/cadastro" element={<Cadastro />} />
       <Route path="/confirmacao" element={<Confirmacao />} />
       <Route path="/checkout" element={<Checkout />} />
+      <Route path="/configuracao" element={<Configuracao />} />
     </Routes>
   );
 }
