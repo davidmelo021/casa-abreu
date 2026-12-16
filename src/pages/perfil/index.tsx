@@ -1,9 +1,11 @@
 import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../context/AuthContext';
-import { useTheme } from '../../context/ThemeContext';
-import {Container, Title, Section, SectionTitle,
+import {
+  Container, Title, Section, SectionTitle,
   Input, Label, Button, Grid, FavoritoCard,
-  PedidoCard, PedidoItem
+  PedidoCard, PedidoHeader, PedidoStatus, PedidoLinha,
+  PedidoRodape, PedidoTotal
 } from './styles';
 
 interface Perfil {
@@ -16,7 +18,6 @@ interface Perfil {
   bairro: string;
   cidade: string;
   estado: string;
-  metodo_pagamento: string;  
 }
 
 interface Favorito {
@@ -26,42 +27,80 @@ interface Favorito {
   produto_imagem: string;
 }
 
+interface ItemPedido {
+  id: number;
+  produto_nome: string;
+  preco: string | number;
+  quantidade: number;
+}
+
 interface Pedido {
   id: number;
   total: number;
   status: string;
   created_at: string;
+  forma_pagamento: string | null;
+  bandeira: string | null;
+  parcelas: number | null;
+  itens: ItemPedido[];
 }
 
+const nomesPagamento: Record<string, string> = {
+  credito: 'Cartão de crédito',
+  debito: 'Cartão de débito',
+  pix: 'PIX',
+  boleto: 'Boleto',
+};
+
 export default function Perfil() {
-  const { token } = useAuth();
-  const { darkMode, toggleDarkMode } = useTheme();
+  const { token, logout } = useAuth();
+  const navigate = useNavigate();
+
   const [perfil, setPerfil] = useState<Perfil>({
     nome: '', email: '', telefone: '', cep: '',
-    rua: '', numero: '', bairro: '', cidade: '',
-    estado: '', metodo_pagamento: '',
+    rua: '', numero: '', bairro: '', cidade: '', estado: '',
   });
   const [favoritos, setFavoritos] = useState<Favorito[]>([]);
   const [pedidos, setPedidos] = useState<Pedido[]>([]);
   const [salvo, setSalvo] = useState(false);
-  const [senhaAtual, setSenhaAtual] = useState('');
-  const [novaSenha, setNovaSenha] = useState('');
-  const [confirmarSenha, setConfirmarSenha] = useState('');
-  const [erroSenha, setErroSenha] = useState('');
-  const [senhaAtualizada, setSenhaAtualizada] = useState(false);
 
   useEffect(() => {
-    async function carregar() {
-      const headers = { Authorization: `Bearer ${token}` };
-      const [pRes, fRes, pedRes] = await Promise.all([
-        fetch('http://localhost:3001/clientes/perfil', { headers }),
-        fetch('http://localhost:3001/clientes/favoritos', { headers }),
-        fetch('http://localhost:3001/pedidos', { headers }),
-      ]);
-      setPerfil(await pRes.json());
-      setFavoritos(await fRes.json());
-      setPedidos(await pedRes.json());
+    if (!token) {
+      navigate('/login');
+      return;
     }
+
+    async function carregar() {
+      try {
+        const headers = { Authorization: `Bearer ${token}` };
+        const [pRes, fRes, pedRes] = await Promise.all([
+          fetch('http://localhost:3001/clientes/perfil', { headers }),
+          fetch('http://localhost:3001/clientes/favoritos', { headers }),
+          fetch('http://localhost:3001/pedidos', { headers }),
+        ]);
+
+        if (pRes.status === 401 || fRes.status === 401 || pedRes.status === 401) {
+          logout();
+          navigate('/login');
+          return;
+        }
+
+        if (pRes.ok) setPerfil(await pRes.json());
+
+        if (fRes.ok) {
+          const f = await fRes.json();
+          setFavoritos(Array.isArray(f) ? f : []);
+        }
+
+        if (pedRes.ok) {
+          const p = await pedRes.json();
+          setPedidos(Array.isArray(p) ? p : []);
+        }
+      } catch {
+        console.error('Erro ao carregar o perfil');
+      }
+    }
+
     carregar();
   }, [token]);
 
@@ -86,52 +125,29 @@ export default function Perfil() {
     setFavoritos(prev => prev.filter(f => f.id !== id));
   }
 
-  async function atualizarSenha() {
-  setErroSenha('');
-
-  if (novaSenha !== confirmarSenha) {
-    setErroSenha('As senhas não coincidem!');
-    return;
-  }
-
-  if (novaSenha.length < 6) {
-    setErroSenha('A nova senha deve ter pelo menos 6 caracteres!');
-    return;
-  }
-
-  try {
-    const response = await fetch('http://localhost:3001/clientes/senha', {
-      method: 'PUT',
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify({ senhaAtual, novaSenha }),
-    });
-
-    const data = await response.json();
-
-    if (!response.ok) {
-      setErroSenha(data.message);
-      return;
-    }
-
-    setSenhaAtualizada(true);
-    setSenhaAtual('');
-    setNovaSenha('');
-    setConfirmarSenha('');
-    setTimeout(() => setSenhaAtualizada(false), 3000);
-  } catch {
-    setErroSenha('Erro ao atualizar senha. Tente novamente.');
-  }
-}
-
   return (
     <Container>
-      <Title>Perfil</Title>
+      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '24px' }}>
+        <Title style={{ margin: 0 }}>Meu Perfil</Title>
+        <button
+          onClick={() => navigate('/configuracoes')}
+          style={{
+            background: 'none',
+            border: '2px solid #ff6600',
+            color: '#ff6600',
+            borderRadius: '8px',
+            padding: '8px 16px',
+            cursor: 'pointer',
+            fontWeight: 600,
+            fontSize: '0.9rem',
+          }}
+        >
+          ⚙️ Configurações
+        </button>
+      </div>
 
       <Section>
-        <SectionTitle>Dados Pessoais</SectionTitle>
+        <SectionTitle>👤 Dados Pessoais</SectionTitle>
         <Label>Nome</Label>
         <Input value={perfil.nome} onChange={e => setPerfil({ ...perfil, nome: e.target.value })} />
         <Label>Email</Label>
@@ -141,7 +157,7 @@ export default function Perfil() {
       </Section>
 
       <Section>
-        <SectionTitle>Endereço de entrega</SectionTitle>
+        <SectionTitle>📦 Endereço de Entrega</SectionTitle>
         <Label>CEP</Label>
         <Input value={perfil.cep || ''} onChange={e => setPerfil({ ...perfil, cep: e.target.value })} placeholder="00000-000" />
         <Grid>
@@ -168,86 +184,19 @@ export default function Perfil() {
         </Grid>
       </Section>
 
-      
-
-      <Section>
-        <SectionTitle>Preferências</SectionTitle>
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <Label style={{ marginTop: 0 }}>🌙 Modo Escuro</Label>
-          <button
-            onClick={toggleDarkMode}
-            style={{
-              background: darkMode ? '#ff6600' : '#ddd',
-              border: 'none',
-              borderRadius: '20px',
-              width: '50px',
-              height: '26px',
-              cursor: 'pointer',
-              position: 'relative',
-              transition: 'background 0.3s',
-            }}
-          >
-            <span style={{
-              position: 'absolute',
-              top: '3px',
-              left: darkMode ? '26px' : '3px',
-              width: '20px',
-              height: '20px',
-              background: '#fff',
-              borderRadius: '50%',
-              transition: 'left 0.3s',
-            }} />
-          </button>
-        </div>
-      </Section>
-
-      <Section>
-  <SectionTitle>Alterar Senha</SectionTitle>
-  <Label>Senha Atual</Label>
-  <Input
-    type="password"
-    placeholder="Digite sua senha atual"
-    value={senhaAtual}
-    onChange={e => setSenhaAtual(e.target.value)}
-  />
-  <Label>Nova Senha</Label>
-  <Input
-    type="password"
-    placeholder="Digite a nova senha"
-    value={novaSenha}
-    onChange={e => setNovaSenha(e.target.value)}
-  />
-  <Label>Confirmar Nova Senha</Label>
-  <Input
-    type="password"
-    placeholder="Confirme a nova senha"
-    value={confirmarSenha}
-    onChange={e => setConfirmarSenha(e.target.value)}
-  />
-  {erroSenha && (
-    <p style={{ color: 'red', fontSize: '0.9rem', marginTop: '8px' }}>{erroSenha}</p>
-  )}
-  <Button
-    onClick={atualizarSenha}
-    style={{ marginTop: '16px' }}
-  >
-    {senhaAtualizada ? '✅ Senha atualizada!' : 'Atualizar Senha'}
-  </Button>
-</Section>
-
       <Button onClick={salvarPerfil}>
         {salvo ? '✅ Salvo com sucesso!' : 'Salvar Alterações'}
       </Button>
 
       <Section>
-        <SectionTitle>Produtos Favoritos</SectionTitle>
+        <SectionTitle>❤️ Produtos Favoritos</SectionTitle>
         {favoritos.length === 0 && <p>Nenhum produto favorito adicionado.</p>}
         <Grid>
           {favoritos.map(f => (
             <FavoritoCard key={f.id}>
               <img src={f.produto_imagem} alt={f.produto_nome} />
               <p>{f.produto_nome}</p>
-              <p>R$ {f.produto_preco.toFixed(2)}</p>
+              <p>R$ {Number(f.produto_preco).toFixed(2)}</p>
               <button onClick={() => removerFavorito(f.id)}>Remover</button>
             </FavoritoCard>
           ))}
@@ -255,14 +204,40 @@ export default function Perfil() {
       </Section>
 
       <Section>
-        <SectionTitle>Histórico de Pedidos</SectionTitle>
+        <SectionTitle>📋 Histórico de Pedidos</SectionTitle>
         {pedidos.length === 0 && <p>Nenhum pedido realizado.</p>}
+
         {pedidos.map(p => (
           <PedidoCard key={p.id}>
-            <PedidoItem>
-              <span>Pedido #{p.id}</span>
-              <span style={{ color: '#ff6600' }}>{p.status}</span>
-            </PedidoItem>
+            <PedidoHeader>
+              <span>Pedido #{p.id} · {new Date(p.created_at).toLocaleDateString('pt-BR')}</span>
+              <PedidoStatus>{p.status}</PedidoStatus>
+            </PedidoHeader>
+
+            {(p.itens ?? []).map(item => (
+              <PedidoLinha key={item.id}>
+                <span>{item.quantidade}x {item.produto_nome}</span>
+                <span>R$ {(Number(item.preco) * item.quantidade).toFixed(2)}</span>
+              </PedidoLinha>
+            ))}
+
+            <PedidoRodape>
+              {p.forma_pagamento && (
+                <p>
+                  💳 {nomesPagamento[p.forma_pagamento] ?? p.forma_pagamento}
+                  {p.bandeira && ` (${p.bandeira})`}
+                </p>
+              )}
+              {p.forma_pagamento === 'credito' && p.parcelas && p.parcelas > 1 && (
+                <p>{p.parcelas}x de R$ {(Number(p.total) / p.parcelas).toFixed(2)}</p>
+              )}
+              {p.forma_pagamento === 'credito' && p.parcelas === 1 && <p>À vista</p>}
+            </PedidoRodape>
+
+            <PedidoTotal>
+              <span>Total</span>
+              <span>R$ {Number(p.total).toFixed(2)}</span>
+            </PedidoTotal>
           </PedidoCard>
         ))}
       </Section>

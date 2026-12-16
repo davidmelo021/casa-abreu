@@ -51,8 +51,8 @@ export default function Checkout() {
         try {
             const itens = cart.map(item => ({
                 name: item.name,
-                price: item.price,
-                quantity: item.quantity,
+                preco: item.price,
+                quantidade: item.quantity,
             }));
 
             const response = await fetch('http://localhost:3001/pedidos', {
@@ -61,7 +61,12 @@ export default function Checkout() {
                     'Content-Type': 'application/json',
                     'Authorization': `Bearer ${token}`,
                 },
-                body: JSON.stringify({itens,total}),
+                body: JSON.stringify({itens,
+                    total,
+                    forma_pagamento: pagamento,
+                    bandeira: pagamento === 'credito' || pagamento === 'debito' ? bandeira : null,
+                    parcelas: pagamento === 'credito' ? parcelas : 1,
+                }),
             });
 
             if (!response.ok) throw new Error('Erro ao finalizar pedido');
@@ -151,7 +156,7 @@ export default function Checkout() {
                         </PaymentTab>
 
                          <PaymentTab active={pagamento === 'boleto'} onClick={() => setPagamento('boleto')}>
-                          � Boleto
+                          📄 Boleto
                         </PaymentTab>
 
                          <PaymentTab active={pagamento === 'pix'} onClick={() => setPagamento('pix')}>
@@ -219,7 +224,7 @@ export default function Checkout() {
 
                     {pagamento === 'pix' && (
                         <PixBox>
-                            <div style = {{fontSize:'3rem'}}></div>
+                            <div style = {{fontSize:'3rem'}}>📱</div>
                             <h3 style = {{margin:'8px 0 4px'}}>Pagamento via PIX</h3>
                             <p>Abra o app do seu banco e escaneie o código QR para concluir o pagamento.</p>
                             <p>Aprovação imediata</p>
@@ -228,7 +233,7 @@ export default function Checkout() {
 
                     {pagamento === 'boleto' && (
                         <BoletoBox>
-                            <div style = {{fontSize:'3rem'}}></div>
+                            <div style = {{fontSize:'3rem'}}>📄</div>
                             <h3 style = {{margin:'8px 0 4px'}}>Pagamento via Boleto</h3>
                             <p>Um boleto será gerado para você. Pague até a data de vencimento para concluir a compra.</p>
                             <p>Aprovação em até 3 dias úteis</p>
@@ -246,6 +251,7 @@ export default function Checkout() {
                             <img src={item.image} alt={item.name} />
                             <ResumeItemInfo>
                                 <p>{item.name}</p>
+                                <span>Qtd: {item.quantity}</span>
                             </ResumeItemInfo>
                             <ResumeItemPrice>R$ {(item.price * item.quantity).toFixed(2)}</ResumeItemPrice>
                         </ResumeItem>

@@ -119,3 +119,60 @@ export const PedidoItem = styled.div`
   font-size: 0.95rem;
   color: var(--text);
 `;
+
+export const PedidoHeader = styled.div`
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+  font-weight: 700;
+  color: var(--text);
+`;
+
+export const PedidoStatus = styled.span`
+  background: #ff660020;
+  color: #ff6600;
+  font-size: 0.8rem;
+  font-weight: 600;
+  padding: 3px 10px;
+  border-radius: 12px;
+`;
+
+export const PedidoLinha = styled.div`
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.9rem;
+  color: var(--text-secondary);
+  border-bottom: 1px solid var(--border);
+
+  span:last-child {
+    color: var(--text);
+    font-weight: 600;
+  }
+`;
+
+export const PedidoRodape = styled.div`
+  margin-top: 10px;
+  font-size: 0.85rem;
+  color: var(--text-secondary);
+
+  p {
+    margin: 4px 0;
+  }
+`;
+
+export const PedidoTotal = styled.div`
+  display: flex;
+  justify-content: space-between;
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 2px solid var(--border);
+  font-size: 1.05rem;
+  font-weight: 700;
+  color: var(--text);
+
+  span:last-child {
+    color: #ff6600;
+  }
+`;
