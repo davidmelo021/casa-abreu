@@ -1,48 +1,56 @@
 import styled from 'styled-components';
 
 export const Container = styled.div`
-  max-width: 600px;
+  max-width: 650px;
   margin: 40px auto;
   padding: 20px;
 `;
-
+ 
 export const Card = styled.div`
-  background: #fff;
+  background: var (--bg-card);
   border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0,0,0,0.08);
+  box-shadow: 0 2px 12px var(--shadow);
   padding: 32px;
-  text-align: center;
 `;
 
 export const Icone = styled.div`
   font-size: 4rem;
-  margin-bottom: 16px;
-`;
-
-export const Title = styled.h1`
-  color: #222;
-  font-size: 1.8rem;
+  text-align: center;
   margin-bottom: 8px;
 `;
 
-export const Subtitle = styled.p`
-  color: #666;
-  margin-bottom: 32px;
+export const Title = styled.h1`
+  color: var(--text);
+  font-size: 1.8rem;
+  text-align: center;
+  margin: 0 0 8px 0;
 `;
 
+export const Subtitle = styled.p`
+  color: var(--text-secondary);
+  text-align: center;
+  margin: 0 0 28px 0;
+`;
 
-export const PedidoInfo = styled.div`
-  background: #f9f9f9;
+export const Bloco = styled.div`
+  background: var(--bg);
   border-radius: 8px;
   padding: 16px;
-  margin-bottom: 24px;
-  text-align: left;
+  margin-bottom: 20px;
+`;
+
+export const BlocoTitulo = styled.h3`
+  font-size: 0.95rem;
+  color: #ff6600;
+  margin: 0 0 12px 0;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
 `;
 
 export const PedidoNumero = styled.p`
   font-size: 0.95rem;
-  color: #555;
-  margin-bottom: 16px;
+  color: var(--text-secondary);
+  margin: 0 0 12px 0;
 
   span {
     font-weight: 700;
@@ -52,51 +60,84 @@ export const PedidoNumero = styled.p`
 
 export const ItemRow = styled.div`
   display: flex;
-  justify-content: space-between;
   align-items: center;
+  gap: 12px;
   padding: 10px 0;
-  border-bottom: 1px solid #eee;
-  font-size: 0.95rem;
+  border-bottom: 1px solid var(--border);
 
-  &:last-child {
+  &:last-of-type {
     border-bottom: none;
   }
 `;
 
-export const ItemNome = styled.span`
-  color: #333;
-  flex: 1;
+export const ItemImg = styled.img`
+  width: 48px;
+  height: 48px;
+  object-fit: contain;
+  border-radius: 8px;
+  background: #f3f3f3;
+  flex-shrink: 0;
 `;
 
-export const ItemQty = styled.span`
-  color: #888;
-  margin: 0 16px;
-  font-size: 0.85rem;
+export const ItemInfo = styled.div`
+  flex: 1;
+  min-width: 0;
+
+  p {
+    margin: 0;
+    font-size: 0.95rem;
+    font-weight: 600;
+    color: var(--text);
+  }
+
+  span {
+    font-size: 0.8rem;
+    color: var(--text-secondary);
+  }
 `;
 
 export const ItemPreco = styled.span`
+  font-weight: 700;
   color: #ff6600;
-  font-weight: 600;
+  white-space: nowrap;
+`;
+
+export const InfoLinha = styled.div`
+  display: flex;
+  justify-content: space-between;
+  padding: 6px 0;
+  font-size: 0.95rem;
+  color: var(--text-secondary);
+
+  span:last-child {
+    color: var(--text);
+    font-weight: 600;
+  }
 `;
 
 export const TotalRow = styled.div`
   display: flex;
   justify-content: space-between;
   align-items: center;
-  margin-top: 16px;
-  padding-top: 16px;
-  border-top: 2px solid #eee;
-  font-size: 1.1rem;
+  margin-top: 12px;
+  padding-top: 12px;
+  border-top: 2px solid var(--border);
+  font-size: 1.2rem;
   font-weight: 700;
+  color: var(--text);
+
+  span:last-child {
+    color: #ff6600;
+  }
 `;
 
 export const BotoesRow = styled.div`
   display: flex;
   gap: 12px;
-  margin-top: 24px;
+  margin-top: 8px;
 `;
 
-export const Button = styled.button<{ secondary?: boolean }>`
+export const Button = styled.button<{ $secondary?: boolean }>`
   flex: 1;
   padding: 12px;
   border-radius: 8px;
@@ -104,10 +145,10 @@ export const Button = styled.button<{ secondary?: boolean }>`
   font-size: 1rem;
   font-weight: 600;
   cursor: pointer;
-  background: ${({ secondary }) => secondary ? '#f0f0f0' : '#ff6600'};
-  color: ${({ secondary }) => secondary ? '#333' : '#fff'};
+  background: ${({ $secondary }) => ($secondary ? 'var(--border)' : '#ff6600')};
+  color: ${({ $secondary }) => ($secondary ? 'var(--text)' : '#fff')};
 
   &:hover {
-    background: ${({ secondary }) => secondary ? '#e0e0e0' : '#e05500'};
+    opacity: 0.9;
   }
 `;
